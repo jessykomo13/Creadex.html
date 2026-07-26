@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CréaDex Online</title>
+<style>
+/* --- design repris et légèrement adapté --- */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root{ --disp: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif; --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; --shell:#2A2D43; --shell2:#3A3E5C; --shell3:#20223A; --screen:#DDE9D5; --screen2:#C8DABE; --edge:#171929; --accent:#FFC13B; --danger:#FF6B6B; --ink:#2A2D43; --good:#22c55e; }
+html,body{ height:100%; }
+body{ font-family:var(--body); color:var(--ink);
+  background:radial-gradient(circle at 50% 0%, #3a3e5c 0%, #1a1c2e 70%);
+  min-height:100%; padding:18px 12px 40px; display:flex; justify-content:center; }
+.device{ width:100%; max-width:920px; background:var(--shell); border-radius:18px; padding:16px;
+  box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.06); border:1px solid #454a6b; display:grid; grid-template-columns:390px 1fr; gap:12px; }
+.left{ padding:12px; }
+.right{ padding:12px; background:linear-gradient(160deg,var(--screen) 0%, var(--screen2) 100%); border-radius:12px; border:6px solid var(--edge); box-shadow:inset 0 3px 10px rgba(0,0,0,.35); min-height:520px; overflow:auto; }
+.top{ display:flex; align-items:center; gap:10px; padding-bottom:10px; }
+.lens{ width:40px; height:40px; border-radius:50%; background:radial-gradient(circle at 32% 30%, #bfe9ff 0%, #4aa3e0 35%, #1f5fb0 75%); border:3px solid #cfe8ff; }
+.title h1{ font-family:var(--disp); font-weight:700; font-size:18px; color:#fff; }
+.title span{ font-size:10px; color:#aab; display:block; margin-top:2px; }
+.who{ margin-left:auto; background:var(--shell2); color:#fff; border:none; border-radius:12px; padding:8px 10px; font-family:var(--disp); font-weight:600; font-size:13px; }
+.h2{ font-family:var(--disp); font-weight:700; font-size:18px; margin-bottom:6px; }
+.sub{ font-size:13px; color:#5c6152; margin-bottom:10px; }
+.list{ display:flex; flex-direction:column; gap:8px; }
+.pick{ display:flex; align-items:center; gap:10px; background:#fff; border-radius:10px; padding:8px; border:2px solid transparent; }
+.pick.on{ border-color:var(--accent); }
+.pick img{ width:46px; height:46px; border-radius:9px; object-fit:cover; flex:none; background:#eef3e8; }
+.pick .ph2{ width:46px; height:46px; border-radius:9px; display:flex; align-items:center; justify-content:center; background:#eef3e8; font-size:22px; flex:none; }
+.pick .info{ flex:1; min-width:0; } .pick .info b{ font-family:var(--disp); font-size:15px; }
+.pick .info small{ display:block; color:#6b7060; }
+.pick .badge{ font-family:var(--disp); font-weight:700; color:#c98a00; }
+.btn{ font-family:var(--disp); font-weight:600; border:none; border-radius:12px; padding:10px; cursor:pointer; }
+.btn.primary{ background:linear-gradient(180deg,#FFD062,#FFC13B); color:#2a2d43; box-shadow:0 4px 0 #cf9a1f; width:100%; }
+.btn.alt{ background:var(--shell2); color:#fff; box-shadow:0 4px 0 var(--shell3); }
+.photobox{ width:100%; height:120px; border:3px dashed #a9b499; border-radius:10px; background:#eef3e8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#7a8069; overflow:hidden; }
+.input, textarea{ width:100%; border:2px solid #b3bda6; border-radius:10px; padding:8px 10px; font-family:var(--body); font-size:14px; background:#fff; color:var(--ink); }
+.area{ min-height:70px; resize:vertical; }
+.small{ font-size:13px; color:#6b7060; margin-top:6px; }
+.row{ display:flex; gap:8px; }
+.chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.chip{ font-family:var(--disp); font-weight:600; font-size:13px; padding:6px 10px; border-radius:20px; color:#fff; display:inline-flex; gap:6px; align-items:center; }
+.photo{ width:100%; height:170px; border-radius:10px; object-fit:cover; border:4px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,.15); background:#eef3e8; display:block; margin-bottom:8px; }
+.note{ display:flex; align-items:center; gap:10px; margin-top:8px; background:#fff; border-radius:10px; padding:8px 10px; }
+.note .lab{ font-family:var(--disp); font-weight:700; font-size:14px; } .note .val{ font-family:var(--disp); font-weight:700; font-size:18px; margin-left:auto; color:#c98a00; }
+.msg{ background:#eaf7ee; border:2px solid #bfe6c8; color:#256b38; border-radius:8px; padding:8px 10px; font-size:14px; font-weight:700; margin-bottom:8px; }
+.listbox{ background:#fff; border-radius:10px; padding:8px; max-height:320px; overflow:auto; }
+.footer-note{ font-size:12px; color:#5c6152; margin-top:8px; }
+
+/* login overlay */
+#loginOverlay{ position:fixed; left:0; right:0; top:0; bottom:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:9999; }
+#loginCard{ width:92%; max-width:420px; background:#fff; padding:18px; border-radius:12px; }
+.loginRow{ margin-top:8px; }
+.smallHint{ font-size:12px; color:#666; margin-top:6px; }
+.toast{ position:fixed; left:12px; right:12px; bottom:12px; background:#222; color:#fff; padding:10px; border-radius:8px; text-align:center; z-index:99999; }
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="left">
+    <div class="top">
+      <div class="lens"></div>
+      <div class="title"><h1>CréaDex Online</h1><span>Encyclopédie · en ligne</span></div>
+      <div id="who" class="who">—</div>
+    </div>
+
+    <div class="h2">Mes cartes</div>
+    <div class="small">Gère tes créatures. Les échanges se font seulement en ligne entre amis.</div>
+    <div style="margin-top:8px;">
+      <button id="btnAdd" class="btn primary">＋ Ajouter une créature</button>
+    </div>
+
+    <div style="margin-top:12px;">
+      <div class="h2">Amis</div>
+      <div class="small">Ajoute des amis, accepte les demandes, puis échange.</div>
+      <div style="margin-top:8px;" class="row">
+        <input id="friendName" class="input" placeholder="Pseudo ami…" />
+        <button id="btnFriend" class="btn alt">➕</button>
+      </div>
+      <div id="friendsBox" class="listbox" style="margin-top:8px;"></div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <div class="h2">Demandes</div>
+      <div id="requestsBox" class="listbox"></div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <div class="h2">Notifications</div>
+      <div id="notifs" class="listbox"></div>
+    </div>
+    <div style="margin-top:12px;">
+      <button id="btnLogout" class="btn alt">Se déconnecter</button>
+      <div class="footer-note">Prototype — vérifie la configuration Firebase avant publication.</div>
+    </div>
+  </div>
+
+  <div class="right" id="screen">
+    <!-- zone principale où sera injecté le contenu -->
+    <div id="mainEmpty" style="text-align:center;padding:40px 10px;">
+      <div style="font-size:48px;">🔍</div>
+      <h2 style="font-family:var(--disp);font-size:20px;margin-top:8px">Chargement…</h2>
+      <p class="small">Connecte-toi pour commencer.</p>
+    </div>
+  </div>
+</div>
+
+<!-- hidden file input for images -->
+<input type="file" id="fileInput" accept="image/*" style="display:none" />
+
+<!-- login overlay -->
+<div id="loginOverlay" style="display:none">
+  <div id="loginCard">
+    <h2>Se connecter / Créer un pseudo</h2>
+    <div class="smallHint">Choisis un pseudo public (pas de mot de passe ici). Si le pseudo existe, on se connecte ; sinon il est créé.</div>
+    <div class="loginRow">
+      <input id="loginInput" class="input" placeholder="Ton pseudo" />
+    </div>
+    <div style="margin-top:10px;" class="row">
+      <button id="loginBtn" class="btn primary">Entrer</button>
+      <button id="guestBtn" class="btn alt">Annuler</button>
+    </div>
+    <div class="smallHint">Pour un vrai projet public, ajoute email/mot de passe pour la sécurité.</div>
+  </div>
+</div>
+
+<div id="toast" class="toast" style="display:none"></div>
+
+<!-- Firebase SDK (compat pour simplifier) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* ----------------- CONFIGURATION FIREBASE (à remplacer) -----------------
+   1) Crée un projet sur https://console.firebase.google.com/
+   2) Active Firestore (mode test pour débuter) et Authentication -> Sign-in method -> Anonymous (pour tests)
+   3) Dans Project Settings -> "Your apps" -> Add web app -> copie la config ci-dessous
+   4) Remplace les valeurs ci-dessous par celles de ton projet.
+   ---------------------------------------------------------------------- */
+const firebaseConfig = {
+  apiKey: "REPLACE_API_KEY",
+  authDomain: "REPLACE_AUTH_DOMAIN",
+  projectId: "REPLACE_PROJECT_ID",
+  storageBucket: "REPLACE_STORAGE_BUCKET",
+  messagingSenderId: "REPLACE_MESSAGING_SENDER_ID",
+  appId: "REPLACE_APP_ID"
+};
+/* --------------------------------------------------------------------- */
+
+if (firebaseConfig.apiKey === "REPLACE_API_KEY") {
+  document.getElementById('mainEmpty').innerHTML = '<div style="text-align:center;padding:30px;"><h3>⚠️ Remplace la configuration Firebase dans le fichier HTML.</h3><p class="small">Voir les instructions dans le code (en haut).</p></div>';
+  // still continue so user can read UI, but nothing will work until config replaced
+}
+
+// init firebase
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+/* ----------------- UTILS & UI ----------------- */
+const TYPES=[
+ {id:"feu",label:"Feu",emoji:"🔥",color:"#FF6B35"},{id:"eau",label:"Eau",emoji:"💧",color:"#3D9BE9"},
+ {id:"terre",label:"Terre",emoji:"🌍",color:"#B07D4A"},{id:"air",label:"Air",emoji:"💨",color:"#8FD0E0"},
+ {id:"plante",label:"Plante",emoji:"🌿",color:"#57B85A"},{id:"foudre",label:"Foudre",emoji:"⚡",color:"#F5C518"},
+ {id:"glace",label:"Glace",emoji:"❄️",color:"#77CFDD"},{id:"roche",label:"Roche",emoji:"🪨",color:"#9B8B6E"},
+ {id:"poison",label:"Poison",emoji:"☠️",color:"#9B59B6"},{id:"psy",label:"Psy",emoji:"🔮",color:"#E86FA0"},
+ {id:"tenebres",label:"Ténèbres",emoji:"🌑",color:"#4A4A5E"},{id:"lumiere",label:"Lumière",emoji:"✨",color:"#FFD86B"}
+];
+const typeById=id=>TYPES.find(t=>t.id===id);
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function esc(s){return (s||"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(t,timeout=3000){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',timeout);}
+
+/* ----------------- state ----------------- */
+let me = { username:null };
+let unsubscribers = [];
+
+/* ----------------- login flow ----------------- */
+async function signInAnonymouslySafe(){
+  try{
+    const r = await auth.signInAnonymously();
+    return r.user;
+  }catch(e){
+    console.error("Auth error",e);
+    toast("Erreur d'authentification : "+(e.message||e));
+    throw e;
+  }
+}
+
+function showLogin(){
+  document.getElementById('loginOverlay').style.display='flex';
+  document.getElementById('loginInput').focus();
+}
+function hideLogin(){ document.getElementById('loginOverlay').style.display='none'; }
+
+document.getElementById('guestBtn').addEventListener('click',()=>{ hideLogin(); });
+document.getElementById('loginBtn').addEventListener('click', doLoginFromInput);
+document.getElementById('loginInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') doLoginFromInput(); });
+
+async function doLoginFromInput(){
+  const name = (document.getElementById('loginInput').value||"").trim();
+  if(!name){ toast("Choisis un pseudo."); return; }
+  await loginWithUsername(name);
+  hideLogin();
+}
+
+/* ----------------- Firestore helpers ----------------- */
+
+async function ensureUserDoc(username, uid){
+  // create user doc if not exists
+  const docRef = db.collection('users').doc(username);
+  const doc = await docRef.get();
+  if(!doc.exists){
+    await docRef.set({ username, createdAt: firebase.firestore.FieldValue.serverTimestamp(), ownerUid: uid || null });
+  }
+  return docRef;
+}
+
+async function loginWithUsername(username){
+  // sign-in anonymously then link username
+  const firebaseUser = auth.currentUser || await signInAnonymouslySafe();
+  const uidNow = firebaseUser.uid;
+  const userDocRef = db.collection('users').doc(username);
+  const doc = await userDocRef.get();
+  if(doc.exists){
+    // existing username -> we "connectons" l'utilisateur à ce pseudo (prototype)
+    me = { username: username, uid: uidNow };
+    // Note: pour sécurité, on devrait vérifier credentials. Ici prototype : le pseudo sert de login sans mot de passe.
+    await userDocRef.update({ lastLogin: firebase.firestore.FieldValue.serverTimestamp(), lastUid: uidNow });
+    toast("Connecté en tant que "+username);
+  } else {
+    // create
+    await userDocRef.set({ username, createdAt: firebase.firestore.FieldValue.serverTimestamp(), ownerUid: uidNow });
+    me = { username: username, uid: uidNow };
+    toast("Compte créé : "+username);
+  }
+  document.getElementById('who').textContent = "👤 " + me.username;
+  localStorage.setItem('creadex_username', me.username);
+  startRealtime();
+  renderMainView();
+}
+
+/* ----------------- realtime listeners ----------------- */
+
+function clearUnsub(){
+  unsubscribers.forEach(u=>{ try{u();}catch(e){} });
+  unsubscribers = [];
+}
+
+function startRealtime(){
+  clearUnsub();
+  // my creatures
+  const q1 = db.collection('creatures').where('owner','==',me.username);
+  const unsub1 = q1.onSnapshot(snap=>{
+    window.myCreaturesData = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    renderMyList();
+    if(currentViewId===null && window.myCreaturesData.length) {
+      renderCreature(window.myCreaturesData[0].id);
+    }
+  });
+  unsubscribers.push(unsub1);
+
+  // friend requests where to==me
+  const q2 = db.collection('friend_requests').where('to','==',me.username);
+  const unsub2 = q2.onSnapshot(snap=>{
+    window.incomingRequests = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    renderRequests();
+  });
+  unsubscribers.push(unsub2);
+
+  // friendships: accepted where from==me or to==me
+  const q3 = db.collection('friendships').where('members','array-contains',me.username);
+  const unsub3 = q3.onSnapshot(snap=>{
+    window.myFriends = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    renderFriends();
+  });
+  unsubscribers.push(unsub3);
+
+  // trades where to==me
+  const q4 = db.collection('trades').where('to','==',me.username);
+  const unsub4 = q4.onSnapshot(snap=>{
+    window.pendingTrades = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    renderNotifs();
+  });
+  unsubscribers.push(unsub4);
+}
+
+/* ----------------- CRUD: creatures ----------------- */
+async function addCreatureToFire(creature){
+  // creature {name, types, bio, image (dataURL), abilities, note}
+  const doc = await db.collection('creatures').add({
+    owner: me.username,
+    name: creature.name,
+    types: creature.types||[],
+    bio: creature.bio||"",
+    image: creature.image||null,
+    abilities: creature.abilities||[],
+    note: creature.note||50,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  toast("Créature ajoutée !");
+  return doc.id;
+}
+
+async function deleteCreature(id){
+  await db.collection('creatures').doc(id).delete();
+  toast("Carte supprimée.");
+}
+
+/* ----------------- friends ----------------- */
+async function sendFriendRequest(toName){
+  if(!toName || toName===me.username){ toast("Pseudo invalide."); return; }
+  // check exists
+  const toDoc = await db.collection('users').doc(toName).get();
+  if(!toDoc.exists){ toast("Ce pseudo n'existe pas."); return; }
+  // ensure no existing request or friendship
+  const existing = await db.collection('friend_requests')
+    .where('from','==',me.username).where('to','==',toName).get();
+  if(!existing.empty){ toast("Demande déjà envoyée."); return; }
+  // add
+  await db.collection('friend_requests').add({
+    from: me.username, to: toName, status: 'pending', createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  toast("Demande envoyée à "+toName);
+}
+
+async function respondFriendRequest(id, accept){
+  const reqRef = db.collection('friend_requests').doc(id);
+  const doc = await reqRef.get();
+  if(!doc.exists) return;
+  const data = doc.data();
+  if(accept){
+    // create friendship doc with members array sorted
+    const members = [data.from, data.to].sort();
+    const fid = members.join("__");
+    await db.collection('friendships').doc(fid).set({ members, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    await reqRef.update({ status:'accepted', respondedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    toast("Ami ajouté : "+data.from);
+  } else {
+    await reqRef.update({ status:'rejected', respondedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    toast("Demande refusée.");
+  }
+}
+
+/* ----------------- trades ----------------- */
+async function requestTrade(creatureId, toUser){
+  // create trade doc
+  const doc = await db.collection('trades').add({
+    from: me.username, to: toUser, creatureId, status: 'pending', createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  toast("Demande d'échange envoyée.");
+}
+
+async function respondTrade(tradeId, accept){
+  const trRef = db.collection('trades').doc(tradeId);
+  const trDoc = await trRef.get();
+  if(!trDoc.exists) return;
+  const t = trDoc.data();
+  if(accept){
+    // transfer creature owner
+    await db.collection('creatures').doc(t.creatureId).update({ owner: t.to });
+    await trRef.update({ status:'accepted', respondedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    toast("Échange accepté — carte transférée.");
+  } else {
+    await trRef.update({ status:'rejected', respondedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    toast("Échange refusé.");
+  }
+}
+
+/* ----------------- rendering UI (main area + lists) ----------------- */
+
+let currentViewId = null; // current creature id shown
+
+function renderMainView(){
+  document.getElementById('screen').innerHTML = '<div class="h2">Bienvenue, '+esc(me.username)+'</div><div class="small">Utilise le panneau à gauche pour gérer tes amis et cartes. Clique sur une carte pour la voir / échanger.</div><div id="listArea" class="listbox" style="margin-top:12px"></div>';
+  renderMyList();
+}
+
+function renderMyList(){
+  const box = document.getElementById('listArea') || document.getElementById('mainEmpty');
+  const arr = window.myCreaturesData || [];
+  if(!box) return;
+  if(!arr.length){
+    box.innerHTML = '<div class="msg">Tu n\'as pas encore de carte. Clique sur "Ajouter une créature".</div>';
+    return;
+  }
+  const rows = arr.map(c=>`<div class="pick" data-id="${c.id}">${c.image?'<img src="'+c.image+'">':'<div class="ph2">❓</div>'}<div class="info"><b>${esc(c.name)}</b><small>⭐${c.note}</small></div><div style="display:flex;gap:6px"><button class="btn alt" data-act="view" data-id="${c.id}">Voir</button><button class="btn" style="background:#e74c3c;color:#fff" data-act="del" data-id="${c.id}">Suppr</button></div></div>`).join("");
+  box.innerHTML = rows;
+  // attach events
+  box.querySelectorAll('[data-act="view"]').forEach(b=>b.addEventListener('click',()=>renderCreature(b.getAttribute('data-id'))));
+  box.querySelectorAll('[data-act="del"]').forEach(b=>b.addEventListener('click',async()=>{ if(confirm('Supprimer cette carte ?')) await deleteCreature(b.getAttribute('data-id')); }));
+}
+
+function renderCreature(id){
+  currentViewId = id;
+  const c = (window.myCreaturesData||[]).find(x=>x.id===id);
+  if(!c) return;
+  let chips = (c.types||[]).map(t=>{const tt=typeById(t); return `<span class="chip" style="background:${tt?tt.color:'#999'}">${tt?tt.emoji:'?'} ${tt?tt.label:t}</span>`;}).join("");
+  document.getElementById('screen').innerHTML = `<div class="num">N° •</div><img class="photo" src="${c.image||''}" onerror="this.style.display='none'"><div class="h2">${esc(c.name)}</div>${chips?'<div class="chips">'+chips+'</div>':''}<div class="note"><span class="lab">⭐ Note</span><span class="val">${c.note}</span></div><div style="margin-top:10px">${c.bio?'<div class="small">'+esc(c.bio)+'</div>':''}</div><div style="margin-top:12px"><div class="h2">Actions</div><div class="row"><button class="btn primary" id="btnShare">📤 Proposer à un ami</button><button class="btn alt" id="btnEdit">✏️ Modifier (local)</button></div></div>`;
+  document.getElementById('btnShare').addEventListener('click', ()=>openTradeDialog(c.id));
+  document.getElementById('btnEdit').addEventListener('click', ()=>openEditForm(c));
+}
+
+/* friend list rendering */
+function renderFriends(){
+  const box = document.getElementById('friendsBox');
+  const friends = (window.myFriends||[]).map(f=>{
+    const other = f.members.find(m=>m!==me.username) || f.members[0];
+    return `<div class="pick"><div class="ph2">🙂</div><div class="info"><b>${esc(other)}</b><small>Ami</small></div><div style="display:flex;gap:6px"><button class="btn alt" data-act="viewProfile" data-name="${other}">Voir</button><button class="btn" data-act="challenge" data-name="${other}">⚔️ Combat</button></div></div>`;
+  }).join('');
+  box.innerHTML = friends || '<div class="small">Aucun ami. Envoie une demande ci-dessus.</div>';
+  box.querySelectorAll('[data-act="viewProfile"]').forEach(b=>b.addEventListener('click', ()=>viewUserProfile(b.getAttribute('data-name'))));
+  box.querySelectorAll('[data-act="challenge"]').forEach(b=>b.addEventListener('click', ()=>openBattleWith(b.getAttribute('data-name'))));
+}
+
+/* requests rendering */
+function renderRequests(){
+  const box = document.getElementById('requestsBox');
+  const arr = window.incomingRequests || [];
+  if(!arr.length){ box.innerHTML = '<div class="small">Aucune demande entrante.</div>'; return; }
+  const rows = arr.map(r=>`<div class="pick"><div class="ph2">📨</div><div class="info"><b>${esc(r.from)}</b><small>Demande d'ami</small></div><div style="display:flex;gap:6px"><button class="btn" data-act="acc" data-id="${r.id}">✔️</button><button class="btn" style="background:#e74c3c;color:#fff" data-act="rej" data-id="${r.id}">✖️</button></div></div>`).join('');
+  box.innerHTML = rows;
+  box.querySelectorAll('[data-act="acc"]').forEach(b=>b.addEventListener('click', ()=>respondFriendRequest(b.getAttribute('data-id'), true)));
+  box.querySelectorAll('[data-act="rej"]').forEach(b=>b.addEventListener('click', ()=>respondFriendRequest(b.getAttribute('data-id'), false)));
+}
+
+/* notifications (trades) */
+function renderNotifs(){
+  const box = document.getElementById('notifs');
+  const arr = window.pendingTrades || [];
+  if(!arr.length){ box.innerHTML = '<div class="small">Aucune notification.</div>'; return; }
+  const rows = arr.map(t=>`<div class="pick"><div class="ph2">🔔</div><div class="info"><b>${esc(t.from)}</b><small>Propose ta carte (id: ${t.creatureId})</small></div><div style="display:flex;gap:6px"><button class="btn" data-act="tacc" data-id="${t.id}">✔️</button><button class="btn" style="background:#e74c3c;color:#fff" data-act="trej" data-id="${t.id}">✖️</button></div></div>`).join('');
+  box.innerHTML = rows;
+  box.querySelectorAll('[data-act="tacc"]').forEach(b=>b.addEventListener('click', ()=>respondTrade(b.getAttribute('data-id'), true)));
+  box.querySelectorAll('[data-act="trej"]').forEach(b=>b.addEventListener('click', ()=>respondTrade(b.getAttribute('data-id'), false)));
+}
+
+/* short profile view (other user's cards) */
+async function viewUserProfile(username){
+  // fetch creatures of that user
+  const snap = await db.collection('creatures').where('owner','==',username).get();
+  const arr = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+  document.getElementById('screen').innerHTML = `<div class="h2">${esc(username)}</div><div class="small">Cartes publiques</div><div id="otherList" class="listbox" style="margin-top:10px"></div>`;
+  const box = document.getElementById('otherList');
+  box.innerHTML = (arr.length?arr.map(c=>`<div class="pick"><div class="ph2">❓</div><div class="info"><b>${esc(c.name)}</b><small>⭐${c.note}</small></div></div>`).join(''):'<div class="small">Aucune carte.</div>');
+}
+
+/* battle skeleton */
+async function openBattleWith(username){
+  // simple: show both players' first card and compare note, transfer winner taking the other card
+  const mySnap = await db.collection('creatures').where('owner','==',me.username).limit(1).get();
+  const otherSnap = await db.collection('creatures').where('owner','==',username).limit(1).get();
+  if(mySnap.empty || otherSnap.empty){ toast("Les deux joueurs doivent avoir au moins une carte."); return; }
+  const mine = { id: mySnap.docs[0].id, ...mySnap.docs[0].data() };
+  const foe = { id: otherSnap.docs[0].id, ...otherSnap.docs[0].data() };
+  let outcome = 'tie'; if(mine.note > foe.note) outcome='win'; else if(foe.note > mine.note) outcome='lose';
+  if(outcome==='win'){ await db.collection('creatures').doc(foe.id).update({ owner: me.username }); toast("Tu gagnes et tu prends la carte !"); }
+  else if(outcome==='lose'){ await db.collection('creatures').doc(mine.id).update({ owner: username }); toast(username+" gagne et prend ta carte."); }
+  else toast("Égalité — personne ne prend de carte.");
+}
+
+/* ----------------- add / edit forms ----------------- */
+
+const fileInput = document.getElementById('fileInput');
+
+document.getElementById('btnAdd').addEventListener('click', ()=>openAddForm());
+document.getElementById('btnFriend').addEventListener('click', async ()=>{
+  const to = (document.getElementById('friendName').value||"").trim();
+  if(!to){ toast("Renseigne un pseudo."); return; }
+  await sendFriendRequest(to);
+  document.getElementById('friendName').value = '';
+});
+
+document.getElementById('btnLogout').addEventListener('click', async ()=>{
+  localStorage.removeItem('creadex_username');
+  me = { username:null };
+  clearUnsub();
+  await auth.signOut();
+  document.getElementById('who').textContent = '—';
+  showLogin();
+});
+
+function openAddForm(){
+  const html = `<div class="h2">＋ Nouvelle créature</div>
+  <div class="small">Remplis le formulaire et choisis une photo.</div>
+  <div style="margin-top:8px">
+    <label>Photo</label>
+    <div class="photobox" id="pickImg">Cliquer pour choisir une photo</div>
+    <label style="margin-top:8px">Nom</label>
+    <input id="cName" class="input" placeholder="Ex : Flamboyar" />
+    <label style="margin-top:8px">Types (cliquer)</label>
+    <div id="typeGrid" class="chips"></div>
+    <label style="margin-top:8px">Note</label>
+    <input id="cNote" class="input" type="number" value="50" min="0" max="100" />
+    <label style="margin-top:8px">Description</label>
+    <textarea id="cBio" class="input area"></textarea>
+    <div style="margin-top:8px" class="row">
+      <button id="saveCreature" class="btn primary">Enregistrer</button>
+      <button id="cancelCreature" class="btn alt">Annuler</button>
+    </div>
+  </div>`;
+  document.getElementById('screen').innerHTML = html;
+  // types
+  const tg = document.getElementById('typeGrid');
+  TYPES.forEach(t=>{
+    const b = document.createElement('button'); b.className='chip'; b.style.background=t.color; b.textContent = `${t.emoji} ${t.label}`; b.dataset.id=t.id;
+    b.addEventListener('click', ()=>{ b.classList.toggle('sel'); });
+    tg.appendChild(b);
+  });
+  // pick image
+  const pick = document.getElementById('pickImg');
+  pick.addEventListener('click', ()=>{ fileInput.value=''; fileInput.click(); });
+  let chosenDataURL = null;
+  fileInput.onchange = async (e)=>{ const f = e.target.files && e.target.files[0]; if(!f) return; const url = await resizeImage(f,720); chosenDataURL = url; pick.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">`; };
+
+  document.getElementById('saveCreature').addEventListener('click', async ()=>{
+    const nm = (document.getElementById('cName').value||"").trim();
+    if(!nm){ toast("Donne un nom"); return; }
+    const tsel = Array.from(document.querySelectorAll('#typeGrid .sel')).map(b=>b.dataset.id);
+    const note = parseInt(document.getElementById('cNote').value,10) || 50;
+    const bio = document.getElementById('cBio').value||"";
+    await addCreatureToFire({ name: nm, types: tsel, bio, image: chosenDataURL, abilities: [], note });
+    renderMainView();
+  });
+  document.getElementById('cancelCreature').addEventListener('click', renderMainView);
+}
+
+function openEditForm(creature){
+  // quick local edit form — for brevity it updates description and note only
+  const html = `<div class="h2">✏️ Modifier : ${esc(creature.name)}</div>
+  <label>Note</label><input id="eNote" class="input" type="number" value="${creature.note||50}" />
+  <label style="margin-top:8px">Description</label><textarea id="eBio" class="input area">${esc(creature.bio||"")}</textarea>
+  <div style="margin-top:8px" class="row"><button id="saveEdit" class="btn primary">Sauver</button><button id="cancelEdit" class="btn alt">Annuler</button></div>`;
+  document.getElementById('screen').innerHTML = html;
+  document.getElementById('saveEdit').addEventListener('click', async ()=>{
+    const n = parseInt(document.getElementById('eNote').value,10) || 50;
+    const b = document.getElementById('eBio').value||"";
+    await db.collection('creatures').doc(creature.id).update({ note: n, bio: b });
+    toast("Modifications enregistrées.");
+    renderMainView();
+  });
+  document.getElementById('cancelEdit').addEventListener('click', renderMainView);
+}
+
+/* trade dialog: choose friend to send */
+async function openTradeDialog(creatureId){
+  // show friends and propose trade
+  const friends = (window.myFriends||[]).map(f=> f.members.find(m=>m!==me.username) ).filter(Boolean);
+  if(!friends.length){ toast("Tu dois avoir des amis pour échanger."); return; }
+  const html = `<div class="h2">Proposer la carte</div><div class="small">Choisis l'ami qui recevra la proposition (il devra accepter)</div><div id="friendChoices" class="listbox" style="margin-top:10px"></div><div style="margin-top:10px"><button id="cancelTrade" class="btn alt">Annuler</button></div>`;
+  document.getElementById('screen').innerHTML = html;
+  const box = document.getElementById('friendChoices');
+  box.innerHTML = friends.map(fn=>`<div class="pick"><div class="ph2">🙂</div><div class="info"><b>${esc(fn)}</b></div><div><button class="btn" data-name="${esc(fn)}">Envoyer</button></div></div>`).join('');
+  box.querySelectorAll('button[data-name]').forEach(b=>b.addEventListener('click', async ()=>{ await requestTrade(creatureId, b.getAttribute('data-name')); renderMainView(); }));
+  document.getElementById('cancelTrade').addEventListener('click', renderMainView);
+}
+
+/* ----------------- helpers: image resize ----------------- */
+function resizeImage(file,maxDim){ maxDim = maxDim||800; return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=e=>{ const img=new Image(); img.onload=()=>{ let w=img.width,h=img.height; if(w>h&&w>maxDim){ h=h*maxDim/w; w=maxDim; } else if(h>maxDim){ w=w*maxDim/h; h=maxDim; } const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,w,h); resolve(c.toDataURL('image/jpeg',0.8)); }; img.onerror=reject; img.src=e.target.result; }; r.onerror=reject; r.readAsDataURL(file); }); }
+
+/* ----------------- startup ----------------- */
+
+async function startApp(){
+  // try to reuse saved username
+  const saved = localStorage.getItem('creadex_username');
+  // ensure we have an auth user
+  try{ await signInAnonymouslySafe(); }catch(e){}
+  if(saved){
+    // try to login with saved pseudo
+    const firebaseUser = auth.currentUser;
+    if(firebaseUser){
+      await ensureUserDoc(saved, firebaseUser.uid);
+      me = { username: saved, uid: firebaseUser.uid };
+      document.getElementById('who').textContent = "👤 " + me.username;
+      startRealtime();
+      renderMainView();
+      return;
+    }
+  }
+  // otherwise open login
+  showLogin();
+}
+
+startApp();
+
+/* ----------------- event delegation (left list interactions) ----------------- */
+document.body.addEventListener('click', function(ev){
+  const el = ev.target.closest('[data-act]');
+  if(!el) return;
+  // no delegated items here beyond those already attached
+});
+
+/* additional exported helpers for debugging in console */
+window._creadex = { db, auth, startRealtime, renderMainView };
+
+</script>
+</body>
+</html>
